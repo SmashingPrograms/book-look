@@ -41,3 +41,24 @@ build/
 # Misc
 *.swp
 *~ 
+
+# Local Python environment and test output
+.venv/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Frontend test output
+/frontend/coverage/
+
+# Local SQLite database and its journal files
+/backend/book_look.db
+/backend/book_look.db-*
+
+# Runtime uploads and generated avatars
+/backend/data/uploads/
+/backend/data/avatars/
+
+# Allow a sanitized setup template through the existing .env.* rule
+!.env.example
