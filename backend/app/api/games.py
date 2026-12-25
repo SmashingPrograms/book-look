@@ -182,7 +182,6 @@ async def submit_word(
         
         return {
             "correct": is_correct,
-            "expected_word": expected_word if not is_correct else None,
             "score_change": 10 if is_correct else -2
         }
     

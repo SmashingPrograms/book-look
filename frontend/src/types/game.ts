@@ -25,7 +25,6 @@ export interface WordSubmission {
 
 export interface WordSubmissionResponse {
   correct: boolean
-  expected_word?: string
   score_change: number
 }
 

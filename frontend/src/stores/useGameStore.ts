@@ -55,7 +55,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       if (response.correct) {
         toast.success('Correct! Well done!')
       } else {
-        toast.error(`Incorrect. The word was "${response.expected_word}"`)
+        toast.error("Incorrect. Try another word.")
       }
       
       return response
