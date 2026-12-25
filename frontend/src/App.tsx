@@ -63,7 +63,7 @@ function SiteHeader() {
   }
 
   return <header className="site-header"><nav aria-label="Main navigation">
-    <a className="brand" href="/" onClick={event => { event.preventDefault(); requestLeave('/') }}>Book-Look</a>
+    <div className="brand-group"><a className="brand" href="/" onClick={event => { event.preventDefault(); requestLeave('/') }}>Book-Look</a><p className="intro">Restore the missing words in classic literature.</p></div>
     {auth.isAuthenticated && <>
       <span className="player-score">{auth.user?.username} · {auth.user?.total_points} points</span>
       <button className="header-action" onClick={() => requestLeave('/leaderboard')}>Leaderboard</button>
@@ -81,7 +81,7 @@ function SiteHeader() {
 }
 
 export default function App() {
-  return <BrowserRouter><SiteHeader /><main><p className="intro">Restore the missing words in classic literature.</p>
+  return <BrowserRouter><SiteHeader /><main>
     <Routes><Route path="/leaderboard" element={<LeaderboardPage />} /><Route path="/login" element={<AccountForm register={false} />} />
       <Route path="/register" element={<AccountForm register />} /><Route path="*" element={<Play />} /></Routes>
   </main><Toaster /></BrowserRouter>

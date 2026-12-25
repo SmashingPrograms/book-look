@@ -5,7 +5,8 @@
 body { margin: 0; color: #332e27; background: #f7f3eb; font-family: system-ui, sans-serif; }
 main { max-width: 72rem; margin: auto; padding: clamp(1rem, 4vw, 4rem); }
 h1 { font: 600 clamp(2.8rem, 6vw, 5rem)/1.1 Georgia, serif; color: #642638; }
-.intro { margin: .75rem 0 2rem; }
+.brand-group { display: flex; align-items: center; gap: .85rem; margin-right: auto; }
+.intro { margin: 0; font-size: .875rem; color: #575047; }
 .account { display: grid; gap: 1rem; max-width: 25rem; padding: 2rem; background: white; border: 1px solid #d8cdbb; border-radius: 1rem; }
 .account h2 { font: 1.6rem Georgia, serif; }
 .account input { display: block; width: 100%; border: 1px solid #93877c; padding: .6rem; border-radius: .3rem; }
@@ -13,7 +14,7 @@ h1 { font: 600 clamp(2.8rem, 6vw, 5rem)/1.1 Georgia, serif; color: #642638; }
 
 .site-header { position: sticky; top: 0; z-index: 40; background: #fffaf2; border-bottom: 1px solid #d8cdbb; box-shadow: 0 2px 8px #332e2712; }
 .site-header nav { max-width: 72rem; margin: auto; padding: .65rem clamp(1rem, 4vw, 4rem); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.brand { margin-right: auto; color: #642638; font: bold 1.55rem/1.2 Georgia, serif; }
+.brand { white-space: nowrap; color: #642638; font: bold 1.55rem/1.2 Georgia, serif; }
 .player-score { margin-right: .5rem; font-size: .875rem; }
 .header-action { border-radius: .45rem; padding: .5rem .85rem; border: 1px solid #642638; background: #642638; color: white; font-weight: 600; }
 .header-action.secondary { background: #fff; color: #642638; }
@@ -24,6 +25,7 @@ h1 { font: 600 clamp(2.8rem, 6vw, 5rem)/1.1 Georgia, serif; color: #642638; }
 .site-header dialog p { margin: .75rem 0 1.25rem; }
 .site-header dialog form { display: flex; gap: .5rem; }
 @media (max-width: 36rem) {
-  .player-score { text-align: right; }
+  .brand-group { grid-column: 1 / -1; }
+  .player-score { grid-column: 1 / -1; }
   .site-header nav:has(.player-score) { display: grid; grid-template-columns: 1fr auto; }
 }
