@@ -3,7 +3,7 @@
 import { create } from 'zustand'
 import type {
   GameStore,
-  GameRound,
+
   WordSubmission,
   WordSubmissionResponse,
   HintRequest,

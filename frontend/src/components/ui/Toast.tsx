@@ -1,6 +1,6 @@
 // frontend/src/components/ui/Toast.tsx
 import React from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { X, CheckCircle, XCircle, AlertCircle, Info } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import type { ToastMessage } from '@/types/ui'

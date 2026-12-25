@@ -22,5 +22,7 @@ describe('GameHeader Component', () => {
   })
 
   it('displays score and stats correctly', () => {
-    render(<GameHeader {...defaultProps} />
-__CLAUDE STOPPED GENERATING HERE__
+    render(<GameHeader {...defaultProps} />)
+    expect(screen.getByText(/150/)).toBeInTheDocument()
+  })
+})

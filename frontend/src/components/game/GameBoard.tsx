@@ -1,18 +1,16 @@
+import { PassageRenderer } from './PassageRenderer'
 // frontend/src/components/game/GameBoard.tsx
-import React, { useState, useEffect } from 'react'
-import { DndContext, DragEndEvent, DragStartEvent, DragOverlay } from '@dnd-kit/core'
-import { motion, AnimatePresence } from 'framer-motion'
+import React, { useRef, useState } from 'react'
+import { DndContext, useSensor, useSensors, PointerSensor, DragEndEvent, DragStartEvent, DragOverlay } from '@dnd-kit/core'
+import { AnimatePresence } from 'framer-motion'
 import { WordChoice } from './WordChoice'
-import { BlankSpace } from './BlankSpace'
 import { GameHeader } from './GameHeader'
 import { HintPanel } from './HintPanel'
 import { GameCompletion } from './GameCompletion'
 import { useGameStore } from '@/stores/useGameStore'
 import { useWebSocketStore } from '@/stores/useWebSocketStore'
-import type { DragItem, DropZone } from '@/types/ui'
+import type { DragItem } from '@/types/ui'
 import type { WordSubmission, HintRequest } from '@/types/game'
-import { cn } from '@/utils/cn'
-import toast from 'react-hot-toast'
 
 interface GameBoardProps {
   onGameComplete?: () => void
@@ -22,10 +20,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onGameComplete }) => {
   const { currentGame, submitWord, getHint, completeRound, score, hintsUsed } = useGameStore()
   const { sendMessage, gameRoomId } = useWebSocketStore()
   
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
+
+  const submitting = useRef(false)
+
   // Local game state
   const [filledBlanks, setFilledBlanks] = useState<Map<number, string>>(new Map())
   const [correctBlanks, setCorrectBlanks] = useState<Set<number>>(new Set())
-  const [usedWords, setUsedWords] = useState<Set<string>>(new Set())
+
   const [draggedItem, setDraggedItem] = useState<DragItem | null>(null)
   const [selectedBlank, setSelectedBlank] = useState<number | null>(null)
   const [showHints, setShowHints] = useState(false)
@@ -33,9 +35,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onGameComplete }) => {
   const [activeWord, setActiveWord] = useState<string | null>(null)
 
   // Parse expected words from blanked text
-  const expectedWords = currentGame?.expected_words || []
-  const blanks = parseBlanksFromText(currentGame?.blanked_text || '')
-  const availableWords = currentGame?.word_choices?.filter(word => !usedWords.has(word)) || []
+  const availableWords = [...(currentGame?.word_choices ?? [])]
+  for (const word of filledBlanks.values()) {
+    const index = availableWords.indexOf(word)
+    if (index >= 0) availableWords.splice(index, 1)
+  }
 
   // Handle drag start
   const handleDragStart = (event: DragStartEvent) => {
@@ -64,7 +68,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onGameComplete }) => {
 
   // Submit word to backend
   const handleWordSubmission = async (position: number, word: string) => {
-    if (!currentGame || filledBlanks.has(position)) return
+    if (!currentGame || filledBlanks.has(position) || submitting.current) return
+    submitting.current = true
 
     try {
       const submission: WordSubmission = {
@@ -76,8 +81,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onGameComplete }) => {
       const response = await submitWord(submission)
       
       // Update local state
+      if (!response.correct) return
       setFilledBlanks(prev => new Map(prev).set(position, word))
-      setUsedWords(prev => new Set(prev).add(word))
+
       
       if (response.correct) {
         setCorrectBlanks(prev => new Set(prev).add(position))
@@ -96,12 +102,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onGameComplete }) => {
 
       // Check if game is complete
       const totalCorrect = correctBlanks.size + (response.correct ? 1 : 0)
-      if (totalCorrect === expectedWords.length) {
+      if (totalCorrect === currentGame.total_blanks) {
         await handleGameCompletion()
       }
       
     } catch (error) {
       console.error('Failed to submit word:', error)
+    } finally {
+      submitting.current = false
     }
   }
 
@@ -153,7 +161,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onGameComplete }) => {
       }
 
       // Notify parent component
-      onGameComplete?.()
+
       
     } catch (error) {
       console.error('Failed to complete game:', error)
@@ -168,7 +176,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onGameComplete }) => {
       setShowHints(!showHints)
     } else {
       setSelectedBlank(position)
-      setShowHints(true)
+      setShowHints(false)
     }
   }
 
@@ -181,7 +189,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onGameComplete }) => {
   }
 
   if (gameCompleted) {
-    return <GameCompletion onPlayAgain={() => window.location.reload()} />
+    return <GameCompletion onPlayAgain={() => onGameComplete?.()} />
   }
 
   return (
@@ -191,10 +199,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onGameComplete }) => {
         score={score}
         hintsUsed={hintsUsed}
         correctAnswers={correctBlanks.size}
-        totalBlanks={expectedWords.length}
+        totalBlanks={currentGame.total_blanks}
       />
 
-      <DndContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+      <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         {/* Game Passage */}
         <div className="bg-parchment-50 rounded-xl p-8 border-2 border-parchment-200 shadow-book">
           <div className="prose prose-lg max-w-none">
@@ -213,6 +221,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onGameComplete }) => {
           <h3 className="text-lg font-heading font-semibold text-ink-800 mb-4">
             Word Choices
           </h3>
+          <p className="mb-4">Drag a word into a blank, or select a blank and then a word. Select the same blank again for hints.</p>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             <AnimatePresence>
               {availableWords.map((word, index) => (
@@ -220,6 +229,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onGameComplete }) => {
                   key={`${word}-${index}`}
                   word={word}
                   index={index}
+                  onChoose={() => { if (selectedBlank !== null) void handleWordSubmission(selectedBlank, word) }}
                   isActive={activeWord === word}
                 />
               ))}
@@ -256,20 +266,3 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onGameComplete }) => {
   )
 }
 
-// Helper function to parse blanks from text
-function parseBlanksFromText(text: string): DropZone[] {
-  const blankRegex = /_____\((\d+)\)/g
-  const blanks: DropZone[] = []
-  let match
-
-  while ((match = blankRegex.exec(text)) !== null) {
-    blanks.push({
-      id: `blank-${match[1]}`,
-      position: parseInt(match[1]) - 1, // Convert to 0-based index
-      expectedWord: '', // Would be filled from expected words
-      filled: false,
-    })
-  }
-
-  return blanks
-}

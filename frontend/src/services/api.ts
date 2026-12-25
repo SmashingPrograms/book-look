@@ -1,17 +1,15 @@
 // frontend/src/services/api.ts
 import axios, { AxiosInstance, AxiosResponse } from 'axios'
-import type { ApiResponse, ApiError } from '@/types/api'
+
 
 class ApiService {
   private client: AxiosInstance
 
   constructor() {
     this.client = axios.create({
-      baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
+      baseURL: import.meta.env.VITE_API_URL || '',
       timeout: 10000,
-      headers: {
-        'Content-Type': 'application/json',
-      },
+
     })
 
     // Request interceptor to add auth token
@@ -27,10 +25,11 @@ class ApiService {
     this.client.interceptors.response.use(
       (response: AxiosResponse) => response,
       (error) => {
-        if (error.response?.status === 401) {
+        if (error.response?.status === 401 && !error.config?.url?.endsWith('/login')) {
           // Token expired or invalid
           localStorage.removeItem('auth_token')
-          window.location.href = '/login'
+          localStorage.removeItem('auth-storage')
+          window.location.assign('/login')
         }
         return Promise.reject(error)
       }

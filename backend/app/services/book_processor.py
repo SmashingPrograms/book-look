@@ -1,4 +1,5 @@
 # backend/app/services/book_processor.py
+import logging
 import asyncio
 import aiohttp
 import re
@@ -20,7 +21,7 @@ class BookProcessor:
     def __init__(self):
         self.analyzer = DifficultyAnalyzer()
         self.books_dir = Path(settings.BOOKS_DIR)
-        self.books_dir.mkdir(exist_ok=True)
+        self.books_dir.mkdir(parents=True, exist_ok=True)
     
     async def process_book(self, db: AsyncSession, book: Book) -> bool:
         """Process a complete book: download, clean, and create passages"""
@@ -50,15 +51,18 @@ class BookProcessor:
             
             return True
             
-        except Exception as e:
+        except Exception:
+            await db.rollback()
+            logging.exception("Book processing failed")
             book.processing_status = "error"
             await db.commit()
-            raise e
+            return False
     
     async def _download_gutenberg_text(self, url: str) -> str:
         """Download and parse HTML from Project Gutenberg"""
         async with aiohttp.ClientSession() as session:
             async with session.get(url) as response:
+                response.raise_for_status()
                 html = await response.text()
         
         soup = BeautifulSoup(html, 'html.parser')

@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.database import get_db
 from app.models.user import User
-from app.services.user_service import get_user_by_username
+
 
 # Password hashing
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -61,6 +61,7 @@ async def get_current_user(
     except JWTError:
         raise credentials_exception
     
+    from app.services.user_service import get_user_by_username
     user = await get_user_by_username(db, username=username)
     if user is None:
         raise credentials_exception

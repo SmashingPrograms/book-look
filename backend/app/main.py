@@ -50,6 +50,8 @@ async def startup_event():
     """Initialize database and create tables"""
     logger.info("Starting Book-Look API...")
     await create_tables()
+    from app.services.starter_library import seed_starter_library
+    await seed_starter_library()
     logger.info("Database initialized successfully")
 
 @app.get("/")

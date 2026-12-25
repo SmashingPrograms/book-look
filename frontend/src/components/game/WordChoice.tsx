@@ -8,6 +8,7 @@ import { cn } from '@/utils/cn'
 interface WordChoiceProps {
   word: string
   index: number
+  onChoose?: () => void
   isActive?: boolean
   isDragging?: boolean
 }
@@ -15,6 +16,7 @@ interface WordChoiceProps {
 export const WordChoice: React.FC<WordChoiceProps> = ({
   word,
   index,
+  onChoose,
   isActive = false,
   isDragging = false,
 }) => {
@@ -41,6 +43,8 @@ export const WordChoice: React.FC<WordChoiceProps> = ({
       style={style}
       {...listeners}
       {...attributes}
+      onClick={onChoose}
+      onKeyDown={event => { if (event.key === "Enter") onChoose?.(); else listeners?.onKeyDown?.(event) }}
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}

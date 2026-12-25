@@ -2,7 +2,7 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { X, Brain, Hash, BookOpen, Sparkles } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
+
 import { Card } from '@/components/ui/Card'
 import { HINT_TYPES } from '@/utils/constants'
 
@@ -21,6 +21,7 @@ export const HintPanel: React.FC<HintPanelProps> = ({
   wordPosition,
   currentScore,
 }) => {
+  if (!isOpen) return null
   const handleHintClick = (hintType: string, cost: number) => {
     if (currentScore >= cost) {
       onHintRequest(hintType)
@@ -30,23 +31,23 @@ export const HintPanel: React.FC<HintPanelProps> = ({
   const hintOptions = [
     {
       type: 'grammar',
-      icon: <Hash className="w-5 h-5" />,
       ...HINT_TYPES.grammar,
+      icon: <Hash className="w-5 h-5" />,
     },
     {
       type: 'pattern',
-      icon: <Brain className="w-5 h-5" />,
       ...HINT_TYPES.pattern,
+      icon: <Brain className="w-5 h-5" />,
     },
     {
       type: 'context',
-      icon: <BookOpen className="w-5 h-5" />,
       ...HINT_TYPES.context,
+      icon: <BookOpen className="w-5 h-5" />,
     },
     {
       type: 'ai_definition',
-      icon: <Sparkles className="w-5 h-5" />,
       ...HINT_TYPES.ai_definition,
+      icon: <Sparkles className="w-5 h-5" />,
     },
   ]
 

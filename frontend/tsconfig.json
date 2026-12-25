@@ -1,6 +1,7 @@
 // frontend/tsconfig.json
 {
   "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/frontend.tsbuildinfo",
     "target": "ES2020",
     "useDefineForClassFields": true,
     "lib": ["ES2020", "DOM", "DOM.Iterable"],

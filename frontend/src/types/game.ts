@@ -48,3 +48,15 @@ export interface GameCompletionResponse {
   hints_used: number
   hint_penalty: number
 }
+export interface GameStore {
+  currentGame: GameRound | null
+  gameHistory: GameRound[]
+  isPlaying: boolean
+  score: number
+  hintsUsed: number
+  startGame(difficulty: number): Promise<void>
+  submitWord(data: WordSubmission): Promise<WordSubmissionResponse>
+  getHint(data: HintRequest): Promise<HintResponse>
+  completeRound(id: number): Promise<GameCompletionResponse>
+  resetGame(): void
+}

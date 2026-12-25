@@ -25,3 +25,13 @@ export interface User {
     token_type: string
     user: User
   }
+export interface AuthStore {
+  user: User | null
+  token: string | null
+  isAuthenticated: boolean
+  isLoading: boolean
+  login(data: LoginCredentials): Promise<void>
+  register(data: RegisterData): Promise<void>
+  logout(): void
+  updateUser(user: Partial<User>): void
+}

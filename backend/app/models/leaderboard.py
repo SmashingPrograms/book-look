@@ -1,5 +1,5 @@
 # backend/app/models/leaderboard.py
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Float
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Float, Boolean
 from sqlalchemy.sql import func
 from app.core.database import Base
 

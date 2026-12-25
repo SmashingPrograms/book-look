@@ -1,4 +1,5 @@
 // frontend/src/tests/utils/test-utils.tsx
+import { vi } from 'vitest'
 import React, { ReactElement } from 'react'
 import { render, RenderOptions } from '@testing-library/react'
 import { BrowserRouter } from 'react-router-dom'

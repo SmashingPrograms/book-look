@@ -10,7 +10,7 @@
     private listeners: ((message: WebSocketMessage) => void)[] = []
   
     connect(endpoint: string) {
-      const wsUrl = `${import.meta.env.VITE_WS_URL || 'ws://localhost:8000'}${endpoint}`
+      const wsUrl = `${import.meta.env.VITE_WS_URL || window.location.origin.replace(/^http/, 'ws')}${endpoint}`
       
       try {
         this.socket = new WebSocket(wsUrl)
@@ -71,6 +71,7 @@
   
     disconnect() {
       if (this.socket) {
+        this.socket.onclose = null
         this.socket.close()
         this.socket = null
       }

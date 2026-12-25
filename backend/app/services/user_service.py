@@ -51,7 +51,7 @@ async def update_user_score(db: AsyncSession, user_id: int, points_to_add: int) 
     user.total_points += points_to_add
     user.games_played += 1
     
-    await db.commit()
+    await db.flush()
     await db.refresh(user)
     
     return user

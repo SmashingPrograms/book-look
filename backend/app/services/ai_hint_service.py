@@ -22,6 +22,8 @@ class AIHintService:
     ) -> str:
         """Generate AI hint for a specific word"""
         
+        if not self.api_key:
+            return self._generate_fallback_hint(word, hint_type)
         try:
             prompt = self._create_prompt(word, passage_context, book_title, book_year, hint_type)
             

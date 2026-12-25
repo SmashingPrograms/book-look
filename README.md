@@ -2,7 +2,7 @@
 
 A sophisticated word game built with React and FastAPI that creates fill-in-the-blank puzzles from classic literature.
 
-## Features
+## Feature overview and development goals
 
 - 🎮 **Drag & Drop Gameplay** - Modern, intuitive word placement using @dnd-kit
 - 🤖 **AI-Powered Hints** - Smart contextual hints powered by DeepSeek AI
@@ -16,7 +16,7 @@ A sophisticated word game built with React and FastAPI that creates fill-in-the-
 ## Tech Stack
 
 ### Frontend
-- React 18 with Vite
+- React 19 with Vite
 - TypeScript for type safety
 - @dnd-kit for drag and drop
 - Tailwind CSS for styling
@@ -32,38 +32,30 @@ A sophisticated word game built with React and FastAPI that creates fill-in-the-
 - DeepSeek AI integration
 - Comprehensive test suite
 
-## Quick Start
+## Run locally
 
-### Prerequisites
-- Node.js 18+
-- Python 3.9+
-- Poetry (for Python dependency management)
+The playable single-player flow includes registration, login, puzzle generation, drag-and-drop or click placement, hints, saved scores, and a leaderboard. An empty database gets a starter excerpt from *Alice’s Adventures in Wonderland*. The difficulty level changes the number of blanks. Multiplayer races and the admin dashboard are still under development.
 
-### Installation
+Use Node 22.12+ and Python 3.14 (tested locally). From the repository root, start the API in one terminal:
 
-```bash
-# Clone the repository
-git clone <repository-url>
-cd book-look-modern
-
-# Install backend dependencies
+```sh
 cd backend
-poetry install
-poetry shell
-
-# Install frontend dependencies
-cd ../frontend
-npm install
-
-# Start development servers
-# Terminal 1 - Backend
-cd backend
-uvicorn app.main:app --reload
-
-# Terminal 2 - Frontend
-cd frontend
-npm run dev
+python3.14 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
+
+Start the frontend in another terminal:
+
+```sh
+cd frontend
+npm ci
+npm run dev -- --host 127.0.0.1
+```
+
+Open http://127.0.0.1:5173 and create a local account. Vite proxies API and WebSocket traffic to port 8000. API documentation is available at http://127.0.0.1:8000/docs.
+
+SQLite stores progress in `backend/book_look.db`. Set a random `SECRET_KEY` in `backend/.env` to keep login tokens valid across restarts. A DeepSeek key is optional; the app supplies local hints without it.
 
 ## Project Structure
 
@@ -91,7 +83,7 @@ book-look-modern/
     │   ├── utils/          # Utility functions
     │   └── tests/          # API tests
     ├── data/               # Text files and uploads
-    ├── pyproject.toml
+    ├── requirements.txt
     └── pytest.ini
 ```
 
@@ -156,14 +148,14 @@ Once running, visit `http://localhost:8000/docs` for interactive API documentati
 cd frontend
 npm run test        # Run all tests
 npm run test:watch  # Watch mode
-npm run test:ui     # Visual test runner
+npm run build       # Type-check and build for production
 ```
 
 ### Backend Tests
 ```bash
 cd backend
 pytest              # Run all tests
-pytest --cov        # With coverage
+
 pytest -v           # Verbose output
 ```
 
@@ -173,8 +165,8 @@ pytest -v           # Verbose output
 ```
 SECRET_KEY=your-secret-key
 DEEPSEEK_API_KEY=your-deepseek-api-key
-DATABASE_URL=sqlite:///./book_look.db
-CORS_ORIGINS=http://localhost:5173
+DATABASE_URL=sqlite+aiosqlite:///./book_look.db
+CORS_ORIGINS=["http://127.0.0.1:5173","http://localhost:5173"]
 ```
 
 ### Frontend (.env)

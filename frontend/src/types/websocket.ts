@@ -31,3 +31,5 @@
       }
     }
   }
+import type { LeaderboardEntry } from './leaderboard'
+export type { LeaderboardEntry }

@@ -38,13 +38,13 @@ const localStorageMock = {
   removeItem: vi.fn(),
   clear: vi.fn(),
 }
-global.localStorage = localStorageMock
+vi.stubGlobal('localStorage', localStorageMock)
 
 // Mock sessionStorage
-global.sessionStorage = localStorageMock
+vi.stubGlobal('sessionStorage', localStorageMock)
 
 // Mock WebSocket
-global.WebSocket = vi.fn().mockImplementation(() => ({
+vi.stubGlobal('WebSocket', vi.fn().mockImplementation(() => ({
   send: vi.fn(),
   close: vi.fn(),
   addEventListener: vi.fn(),
@@ -54,4 +54,4 @@ global.WebSocket = vi.fn().mockImplementation(() => ({
   OPEN: 1,
   CLOSING: 2,
   CLOSED: 3,
-}))
+})))

@@ -1,6 +1,6 @@
 
 // frontend/src/tests/components/game/WordChoice.test.tsx
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { render, screen } from '@/tests/utils/test-utils'
 import { DndContext } from '@dnd-kit/core'
 import { WordChoice } from '@/components/game/WordChoice'

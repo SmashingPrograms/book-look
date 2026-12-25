@@ -32,3 +32,17 @@
     message?: string
     code?: string
   }
+export interface UIStore {
+  theme: 'light' | 'dark'
+  sidebarOpen: boolean
+  notifications: ToastMessage[]
+  loading: LoadingState
+  error: ErrorState
+  setTheme(theme: 'light' | 'dark'): void
+  toggleSidebar(): void
+  addNotification(message: Omit<ToastMessage, 'id'>): void
+  removeNotification(id: string): void
+  setLoading(state: LoadingState): void
+  setError(state: ErrorState): void
+  clearError(): void
+}

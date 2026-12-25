@@ -2,7 +2,7 @@
 // frontend/src/components/game/GameHeader.tsx
 import React from 'react'
 import { motion } from 'framer-motion'
-import { Book, Trophy, Lightbulb, Target } from 'lucide-react'
+import { Book, Trophy, Lightbulb } from 'lucide-react'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import { Badge } from '@/components/ui/Badge'
 import type { GameRound } from '@/types/game'
@@ -24,7 +24,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
   correctAnswers,
   totalBlanks,
 }) => {
-  const progressPercentage = (correctAnswers / totalBlanks) * 100
+
 
   return (
     <motion.div

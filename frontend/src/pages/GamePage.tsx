@@ -122,12 +122,7 @@ export const GamePage: React.FC = () => {
                 </div>
               </div>
 
-              {gameMode === 'single' && (
-                <DifficultySelector
-                  onSelect={handleDifficultySelect}
-                  selectedDifficulty={selectedDifficulty}
-                />
-              )}
+
             </motion.div>
           )}
 

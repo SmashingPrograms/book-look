@@ -1,6 +1,6 @@
 // frontend/src/components/ui/Button.tsx
 import React from 'react'
-import { motion } from 'framer-motion'
+
 import { cn } from '@/utils/cn'
 import { Loader2 } from 'lucide-react'
 
@@ -38,9 +38,7 @@ export const Button: React.FC<ButtonProps> = ({
   }
 
   return (
-    <motion.button
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
+    <button
       className={cn(
         baseClasses,
         variants[variant],
@@ -53,6 +51,6 @@ export const Button: React.FC<ButtonProps> = ({
       {isLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
       {!isLoading && icon && <span className="mr-2">{icon}</span>}
       {children}
-    </motion.button>
+    </button>
   )
 }

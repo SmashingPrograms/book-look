@@ -1,6 +1,8 @@
 # backend/app/tests/test_books.py
 import pytest
 from httpx import AsyncClient
+from unittest.mock import AsyncMock
+from app.api.books import book_processor
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.book import Book
@@ -35,8 +37,10 @@ class TestBooks:
         assert response.status_code == 404
         assert "not found" in response.json()["detail"]
     
-    async def test_create_book_admin(self, client: AsyncClient, admin_auth_headers: dict):
+    async def test_create_book_admin(self, client: AsyncClient, admin_auth_headers: dict, monkeypatch, tmp_path):
         """Test creating book as admin"""
+        monkeypatch.setattr(book_processor, "books_dir", tmp_path)
+        monkeypatch.setattr(book_processor, "_download_gutenberg_text", AsyncMock(return_value="Beginning " + "The reader found a curious little passage. " * 80 + "End"))
         book_data = {
             "title": "New Test Book",
             "author": "New Author",

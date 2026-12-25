@@ -29,6 +29,7 @@ export const LeaderboardPage: React.FC = () => {
     
     // Connect to live updates
     connectToLeaderboard()
+    return () => useWebSocketStore.getState().disconnect()
   }, [isAuthenticated])
 
   // Update with live data when available

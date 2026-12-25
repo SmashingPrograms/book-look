@@ -26,7 +26,7 @@ export const BlankSpace: React.FC<BlankSpaceProps> = ({
   })
 
   return (
-    <motion.span
+    <motion.span role="button" tabIndex={0} aria-label={`Blank ${position + 1}`} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onClick?.() } }}
       ref={setNodeRef}
       onClick={onClick}
       className={cn(

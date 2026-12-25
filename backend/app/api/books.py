@@ -28,8 +28,8 @@ class BookResponse(BaseModel):
     title: str
     author: str
     year: int
-    genre: str
-    simple_title: str
+    genre: str | None
+    simple_title: str | None
     processing_status: str
     word_count: int
     reading_level: float

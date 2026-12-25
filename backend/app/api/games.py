@@ -1,4 +1,10 @@
 # backend/app/api/games.py
+import json
+from sqlalchemy import select, func, update
+from app.models.game import Hint
+from app.models.book import Passage
+from app.models.leaderboard import LeaderboardEntry
+from app.api.leaderboard import update_leaderboard
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -69,8 +75,7 @@ async def start_game(
             difficulty_level=game_request.difficulty
         )
         db.add(session)
-        await db.commit()
-        await db.refresh(session)
+        await db.flush()
         
         # Create first game round
         game_data = await game_engine.create_game_round(
@@ -82,8 +87,8 @@ async def start_game(
             session_id=session.id,
             passage_id=game_data['passage_id'],
             blanked_text=game_data['blanked_text'],
-            expected_words=str(game_data['expected_words']),  # JSON string
-            decoy_words=str([w for w in game_data['word_choices'] if w not in game_data['expected_words']]),
+            expected_words=json.dumps(game_data['expected_words']),  # JSON string
+            decoy_words=json.dumps([w for w in game_data['word_choices'] if w not in game_data['expected_words']]),
             total_blanks=game_data['total_blanks']
         )
         db.add(round_record)
@@ -126,24 +131,29 @@ async def submit_word(
     """Submit a word for a blank position"""
     
     # Get game round
-    query = select(GameRound).where(GameRound.id == submission.round_id)
+    query = select(GameRound).join(GameSession).where(GameSession.user_id == current_user.id).where(GameRound.id == submission.round_id)
     result = await db.execute(query)
     round_record = result.scalar_one_or_none()
     
     if not round_record:
         raise HTTPException(status_code=404, detail="Game round not found")
     
+    if round_record.completed:
+        raise HTTPException(409, "Round already completed")
+
     # Parse expected words
     import json
     expected_words = json.loads(round_record.expected_words)
     
     # Check if submission is correct
-    if submission.blank_position < len(expected_words):
+    if 0 <= submission.blank_position < len(expected_words):
         expected_word = expected_words[submission.blank_position]
         is_correct = submission.submitted_word.upper() == expected_word.upper()
         
         # Update round record
         user_answers = json.loads(round_record.user_answers) if round_record.user_answers else {}
+        if user_answers.get(str(submission.blank_position), {}).get("correct"):
+            return {"correct": True, "score_change": 0}
         user_answers[str(submission.blank_position)] = {
             "submitted": submission.submitted_word,
             "expected": expected_word,
@@ -151,6 +161,7 @@ async def submit_word(
         }
         round_record.user_answers = json.dumps(user_answers)
         
+        round_record.round_score += 10 if is_correct else -2
         if is_correct:
             round_record.correct_answers += 1
         
@@ -188,8 +199,8 @@ async def get_hint(
     
     # Get game round and passage
     from sqlalchemy.orm import selectinload
-    query = select(GameRound).options(
-        selectinload(GameRound.passage)
+    query = select(GameRound).join(GameSession).where(GameSession.user_id == current_user.id).options(
+        selectinload(GameRound.passage).selectinload(Passage.book)
     ).where(GameRound.id == hint_request.round_id)
     result = await db.execute(query)
     round_record = result.scalar_one_or_none()
@@ -197,11 +208,14 @@ async def get_hint(
     if not round_record:
         raise HTTPException(status_code=404, detail="Game round not found")
     
+    if round_record.completed:
+        raise HTTPException(409, "Round already completed")
+
     # Parse expected words
     import json
     expected_words = json.loads(round_record.expected_words)
     
-    if hint_request.word_position >= len(expected_words):
+    if hint_request.word_position < 0 or hint_request.word_position >= len(expected_words):
         raise HTTPException(status_code=400, detail="Invalid word position")
     
     target_word = expected_words[hint_request.word_position]
@@ -288,15 +302,17 @@ async def complete_round(
 ):
     """Complete a game round and calculate score"""
     
-    query = select(GameRound).where(GameRound.id == round_id)
+    query = select(GameRound).join(GameSession).where(GameSession.user_id == current_user.id).where(GameRound.id == round_id)
     result = await db.execute(query)
     round_record = result.scalar_one_or_none()
     
     if not round_record:
         raise HTTPException(status_code=404, detail="Game round not found")
     
+    if round_record.completed:
+        return {"final_score": round_record.round_score}
     # Calculate score
-    base_score = round_record.correct_answers * 10
+    base_score = round_record.round_score
     hint_penalty = 0
     
     # Get hints used for this round
@@ -308,14 +324,30 @@ async def complete_round(
     final_score = max(0, base_score - hint_penalty)
     
     # Update round record
-    round_record.round_score = final_score
-    round_record.completed = True
-    round_record.completed_at = func.now()
+    claimed = await db.execute(
+        update(GameRound).where(GameRound.id == round_id, GameRound.completed == False)
+        .values(round_score=final_score, completed=True, completed_at=func.now())
+    )
+    if not claimed.rowcount:
+        await db.refresh(round_record)
+        return {"final_score": round_record.round_score}
+
+    await db.execute(
+        update(GameSession).where(GameSession.id == round_record.session_id)
+        .values(total_score=final_score, rounds_completed=1, status="completed", completed_at=func.now())
+    )
     
     # Update user's total score
-    await update_user_score(db, current_user.id, final_score)
-    
-    await db.commit()
+    user = await update_user_score(db, current_user.id, final_score)
+    entry = await db.scalar(select(LeaderboardEntry).where(LeaderboardEntry.user_id == user.id))
+    if entry is None:
+        entry = LeaderboardEntry(user_id=user.id, username=user.username)
+        db.add(entry)
+    entry.total_points = user.total_points
+    entry.games_played = user.games_played
+    entry.average_score = user.total_points / user.games_played
+    entry.highest_single_game = max(entry.highest_single_game or 0, final_score)
+    await update_leaderboard(background_tasks, db)
     
     # Broadcast completion
     background_tasks.add_task(

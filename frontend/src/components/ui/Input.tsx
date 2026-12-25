@@ -15,10 +15,12 @@ export const Input: React.FC<InputProps> = ({
   className,
   ...props
 }) => {
+  const generatedId = React.useId()
+  const id = props.id ?? generatedId
   return (
     <div className="space-y-2">
       {label && (
-        <label className="block text-sm font-medium text-ink-700">
+        <label htmlFor={id} className="block text-sm font-medium text-ink-700">
           {label}
         </label>
       )}
@@ -35,7 +37,7 @@ export const Input: React.FC<InputProps> = ({
             error && 'border-red-500 focus:border-red-500 focus:ring-red-500',
             className
           )}
-          {...props}
+          {...props} id={id}
         />
       </div>
       {error && (

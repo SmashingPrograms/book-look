@@ -55,7 +55,7 @@ describe('BlankSpace Component', () => {
   it('applies selected styling when selected', () => {
     renderWithDnd(<BlankSpace position={0} isSelected={true} />)
     
-    const blankElement = screen.getByText('_______').closest('span')
+    const blankElement = screen.getByRole('button', { name: 'Blank 1' })
     expect(blankElement).toHaveClass('ring-2', 'ring-burgundy-500')
   })
 })

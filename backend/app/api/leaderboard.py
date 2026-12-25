@@ -1,4 +1,5 @@
 # backend/app/api/leaderboard.py
+from app.core.security import get_current_user
 from typing import List
 from fastapi import APIRouter, Depends, BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -123,7 +124,10 @@ async def update_leaderboard(
             "rank": entry.rank_position,
             "username": entry.username,
             "total_points": entry.total_points,
-            "games_played": entry.games_played
+            "games_played": entry.games_played,
+            "average_score": entry.average_score,
+            "current_streak": entry.current_streak,
+            "highest_single_game": entry.highest_single_game
         }
         for entry in entries[:10]  # Top 10
     ]

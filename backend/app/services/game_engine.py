@@ -4,6 +4,7 @@ import re
 import json
 from typing import List, Dict, Any, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 from sqlalchemy import select
 
 from app.models.book import Passage
@@ -15,7 +16,7 @@ class GameEngine:
     
     def __init__(self):
         self.ai_hint_service = AIHintService()
-        self.blanks_per_round = 6
+
     
     async def create_game_round(
         self, 
@@ -44,7 +45,7 @@ class GameEngine:
     
     async def _get_random_passage(self, db: AsyncSession, difficulty: int) -> Passage:
         """Get a random usable passage for the given difficulty"""
-        query = select(Passage).where(
+        query = select(Passage).options(selectinload(Passage.book)).where(
             Passage.difficulty_level == difficulty,
             Passage.is_usable == True
         )
@@ -65,11 +66,13 @@ class GameEngine:
         # Find suitable words for blanking
         suitable_words = self._find_suitable_words(words)
         
-        if len(suitable_words) < self.blanks_per_round:
+        blanks_per_round = 2 + passage.difficulty_level
+        if len(suitable_words) < blanks_per_round:
             raise ValueError("Not enough suitable words for blanking")
         
         # Select words to blank
-        selected_words = random.sample(suitable_words, self.blanks_per_round)
+        selected_words = random.sample(suitable_words, blanks_per_round)
+        selected_words.sort(key=lambda item: item['position'])
         expected_words = [word['word'] for word in selected_words]
         
         # Create blanked text
@@ -99,7 +102,7 @@ class GameEngine:
             # Word selection criteria
             if (len(clean_word) >= 4 and  # Minimum length
                 clean_word.isalpha() and  # Only letters
-                clean_word.islower() or (clean_word[0].isupper() and clean_word[1:].islower())):  # Proper capitalization
+                (clean_word.islower() or clean_word.istitle())):  # Proper capitalization
                 
                 suitable.append({
                     'word': clean_word.upper(),
@@ -132,7 +135,7 @@ class GameEngine:
         """Generate decoy words from other passages of similar difficulty"""
         
         # Get words from other passages at similar difficulty
-        query = select(Passage).where(
+        query = select(Passage).options(selectinload(Passage.book)).where(
             Passage.difficulty_level.in_([difficulty - 1, difficulty, difficulty + 1]),
             Passage.is_usable == True
         ).limit(10)
@@ -157,7 +160,9 @@ class GameEngine:
                 if abs(len(word) - len(expected_word)) <= 2
             ]
             if similar_length_decoys:
-                decoys.append(random.choice(similar_length_decoys))
+                choice = random.choice(similar_length_decoys)
+                decoys.append(choice)
+                decoy_candidates.remove(choice)
         
         # Fill remaining slots with random decoys
         while len(decoys) < len(expected_words) and decoy_candidates:
