@@ -1,5 +1,5 @@
-import { type FormEvent } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom'
+import { useRef, useState, type FormEvent } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { LeaderboardPage } from './pages/LeaderboardPage'
 import { GameBoard } from './components/game/GameBoard'
@@ -35,16 +35,54 @@ function Play() {
   const game = useGameStore()
   if (!auth.isAuthenticated) return <Navigate to="/register" replace />
   return <>
-    <header className="player"><span>{auth.user?.username} · {auth.user?.total_points} points</span>
-      <Link to="/leaderboard">Leaderboard</Link><Button variant="ghost" onClick={() => { game.resetGame(); auth.logout() }}>Sign out</Button></header>
     {game.currentGame ? <GameBoard onGameComplete={game.resetGame} /> :
       <DifficultySelector onSelect={level => { if (!game.isPlaying) game.startGame(level).catch(() => {}) }} />}
   </>
 }
 
+function SiteHeader() {
+  const auth = useAuthStore()
+  const game = useGameStore()
+  const navigate = useNavigate()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [destination, setDestination] = useState<'/' | '/leaderboard' | '/login'>('/')
+
+  function leave(to: typeof destination) {
+    game.resetGame()
+    if (to === '/login') auth.logout()
+    navigate(to)
+  }
+
+  function requestLeave(to: typeof destination) {
+    if (game.currentGame && game.isPlaying) {
+      setDestination(to)
+      dialog.current?.showModal()
+    } else {
+      leave(to)
+    }
+  }
+
+  return <header className="site-header"><nav aria-label="Main navigation">
+    <a className="brand" href="/" onClick={event => { event.preventDefault(); requestLeave('/') }}>Book-Look</a>
+    {auth.isAuthenticated && <>
+      <span className="player-score">{auth.user?.username} · {auth.user?.total_points} points</span>
+      <button className="header-action" onClick={() => requestLeave('/leaderboard')}>Leaderboard</button>
+      <button className="header-action secondary" onClick={() => requestLeave('/login')}>Sign out</button>
+    </>}
+  </nav>
+  <dialog ref={dialog} aria-labelledby="leave-title">
+    <h2 id="leave-title">Leave this round?</h2>
+    <p>Your progress in this round will be lost.</p>
+    <form method="dialog">
+      <button className="header-action" autoFocus>Keep playing</button>
+      <button className="header-action secondary" onClick={() => { dialog.current?.close(); leave(destination) }}>Leave round</button>
+    </form>
+  </dialog></header>
+}
+
 export default function App() {
-  return <BrowserRouter><main><h1>Book-Look</h1><p className="intro">Restore the missing words in classic literature.</p>
-    <Routes><Route path="/leaderboard" element={<><Link to="/">Back to game</Link><LeaderboardPage /></>} /><Route path="/login" element={<AccountForm register={false} />} />
+  return <BrowserRouter><SiteHeader /><main><p className="intro">Restore the missing words in classic literature.</p>
+    <Routes><Route path="/leaderboard" element={<LeaderboardPage />} /><Route path="/login" element={<AccountForm register={false} />} />
       <Route path="/register" element={<AccountForm register />} /><Route path="*" element={<Play />} /></Routes>
   </main><Toaster /></BrowserRouter>
 }

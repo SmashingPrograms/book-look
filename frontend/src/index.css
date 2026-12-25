@@ -10,4 +10,20 @@ h1 { font: 600 clamp(2.8rem, 6vw, 5rem)/1.1 Georgia, serif; color: #642638; }
 .account h2 { font: 1.6rem Georgia, serif; }
 .account input { display: block; width: 100%; border: 1px solid #93877c; padding: .6rem; border-radius: .3rem; }
 .account a { text-decoration: underline; }
-.player { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+
+.site-header { position: sticky; top: 0; z-index: 40; background: #fffaf2; border-bottom: 1px solid #d8cdbb; box-shadow: 0 2px 8px #332e2712; }
+.site-header nav { max-width: 72rem; margin: auto; padding: .65rem clamp(1rem, 4vw, 4rem); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.brand { margin-right: auto; color: #642638; font: bold 1.55rem/1.2 Georgia, serif; }
+.player-score { margin-right: .5rem; font-size: .875rem; }
+.header-action { border-radius: .45rem; padding: .5rem .85rem; border: 1px solid #642638; background: #642638; color: white; font-weight: 600; }
+.header-action.secondary { background: #fff; color: #642638; }
+.header-action:hover { background: #482030; color: white; }
+.site-header dialog { margin: auto; width: min(24rem, 92vw); padding: 1.5rem; border-radius: .75rem; box-shadow: 0 10px 40px #30201840; }
+.site-header dialog::backdrop { background: #211a18a8; }
+.site-header dialog h2 { font: bold 1.5rem Georgia, serif; }
+.site-header dialog p { margin: .75rem 0 1.25rem; }
+.site-header dialog form { display: flex; gap: .5rem; }
+@media (max-width: 36rem) {
+  .player-score { text-align: right; }
+  .site-header nav:has(.player-score) { display: grid; grid-template-columns: 1fr auto; }
+}
