@@ -62,3 +62,6 @@ htmlcov/
 
 # Allow a sanitized setup template through the existing .env.* rule
 !.env.example
+
+# Ignore legacy codebase
+legacy/
